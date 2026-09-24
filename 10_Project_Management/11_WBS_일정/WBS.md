@@ -3,6 +3,8 @@ type: WBS
 updated: 2026-09-22
 source: 2-schedule.xlsx (2026-09-24 md 이관, 원본 90_Resources/_아카이브/엑셀_0924/)
 tags: [wbs]
+status: 진행
+owner: 나경
 ---
 
 # WBS — Fashion AI Agent Appservice

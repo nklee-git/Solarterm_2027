@@ -1,3 +1,11 @@
+---
+type: 참고
+status: 확정
+owner: 나경
+updated: 2026-09-24
+related: ["[[2-k3-fashion]]"]
+---
+
 # HauteLogic 기능 정리
 
 ## 1. 개요
