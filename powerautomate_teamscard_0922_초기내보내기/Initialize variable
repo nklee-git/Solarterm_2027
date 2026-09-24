@@ -1,0 +1,20 @@
+{
+  "type": "InitializeVariable",
+  "inputs": {
+    "variables": [
+      {
+        "name": "varDecided",
+        "type": "boolean",
+        "value": "@false"
+      }
+    ]
+  },
+  "runAfter": {
+    "Parse_JSON_1": [
+      "Succeeded",
+      "Skipped",
+      "TimedOut",
+      "Failed"
+    ]
+  }
+}

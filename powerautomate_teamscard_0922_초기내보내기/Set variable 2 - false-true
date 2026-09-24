@@ -1,0 +1,12 @@
+{
+  "type": "SetVariable",
+  "inputs": {
+    "name": "varLastAnswer",
+    "value": "@body('Parse_JSON_3')"
+  },
+  "runAfter": {
+    "Parse_JSON_3": [
+      "Succeeded"
+    ]
+  }
+}

@@ -1,0 +1,33 @@
+{
+  "type": "Http",
+  "inputs": {
+    "uri": "https://teamscard.cognitiveservices.azure.com/openai/deployments/gpt-5.6-luna/chat/completions?api-version=2024-12-01-preview",
+    "method": "POST",
+    "headers": {
+      "api-key": "<REDACTED>",
+      "Content-Type": "application/json"
+    },
+    "body": {
+      "messages": [
+        {
+          "role": "system",
+          "content": "당신은 재고 리스크를 설명하는 보조 도구입니다. 아래 데이터만 근거로 1~2문장의 참고용 설명을 작성하세요. 사실을 지어내지 말고, 주어진 값 밖의 추측은 하지 마세요. 단정적 표현(\"~합니다\")보다 \"~로 보입니다\", \"~일 가능성이 있습니다\" 같은 참고용 어조를 쓰세요. 반드시 JSON 스키마 {\"summary\": string, \"key_factor\": string, \"confidence\": number} 형식으로만 출력하세요. 다른 필드나 텍스트는 추가하지 마세요."
+        },
+        {
+          "role": "user",
+          "content": "[근거 데이터]\nSKU: @{triggerBody()?['sku_code']}\nrisk_score: @{triggerBody()?['risk_score']}\npredicted_demand: @{triggerBody()?['predicted_demand']}\nrecommended_qty: @{triggerBody()?['recommended_qty']}"
+        }
+      ],
+      "max_completion_tokens": 300
+    }
+  },
+  "runAfter": {},
+  "runtimeConfiguration": {
+    "contentTransfer": {
+      "transferMode": "Chunked"
+    }
+  },
+  "metadata": {
+    "operationMetadataId": "35ea9bc8-97db-4c07-8116-5ebcdeddd68c"
+  }
+}

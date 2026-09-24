@@ -1,0 +1,12 @@
+{
+  "type": "SetVariable",
+  "inputs": {
+    "name": "varDecided",
+    "value": "@true"
+  },
+  "runAfter": {
+    "Add_a_new_row_1": [
+      "Succeeded"
+    ]
+  }
+}

@@ -1,0 +1,21 @@
+{
+  "type": "ParseJson",
+  "inputs": {
+    "content": "@body('HTTP_1')",
+    "schema": {
+      "choices": [
+        {
+          "message": {
+            "content": "string",
+            "role": "assistant"
+          }
+        }
+      ]
+    }
+  },
+  "runAfter": {
+    "HTTP_1": [
+      "Succeeded"
+    ]
+  }
+}

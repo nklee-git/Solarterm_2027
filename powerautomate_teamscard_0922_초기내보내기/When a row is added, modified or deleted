@@ -1,0 +1,19 @@
+{
+  "type": "OpenApiConnectionWebhook",
+  "inputs": {
+    "parameters": {
+      "subscriptionRequest/message": 1,
+      "subscriptionRequest/entityname": "cr65a_reorderrecommendation",
+      "subscriptionRequest/scope": 2,
+      "subscriptionRequest/name": "df3ab740-8bb1-f111-aaab-70a8a5878ac1:MTA"
+    },
+    "host": {
+      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "connection": "shared_commondataserviceforapps",
+      "operationId": "SubscribeWebhookTrigger"
+    }
+  },
+  "metadata": {
+    "operationMetadataId": "2f525bf1-44eb-490d-8253-bc613dbfd904"
+  }
+}

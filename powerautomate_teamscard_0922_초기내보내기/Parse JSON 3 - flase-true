@@ -1,0 +1,16 @@
+{
+  "type": "ParseJson",
+  "inputs": {
+    "content": "body('Parse_JSON_2')?['choices']?[0]?['message']?['content']\n",
+    "schema": {
+      "summary": "string",
+      "key_factor": "string",
+      "confidence": 0.5
+    }
+  },
+  "runAfter": {
+    "Parse_JSON_2": [
+      "Succeeded"
+    ]
+  }
+}

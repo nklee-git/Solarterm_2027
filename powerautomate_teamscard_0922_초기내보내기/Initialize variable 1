@@ -1,0 +1,16 @@
+{
+  "type": "InitializeVariable",
+  "inputs": {
+    "variables": [
+      {
+        "name": "varLastAnswer",
+        "type": "string"
+      }
+    ]
+  },
+  "runAfter": {
+    "Initialize_variable": [
+      "Succeeded"
+    ]
+  }
+}

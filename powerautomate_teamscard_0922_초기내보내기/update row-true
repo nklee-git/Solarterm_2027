@@ -1,0 +1,20 @@
+{
+  "type": "OpenApiConnection",
+  "inputs": {
+    "parameters": {
+      "entityName": "cr65a_reorderrecommendations",
+      "recordId": "@triggerOutputs()?['body/cr65a_reorderrecommendationid']",
+      "item/cr65a_status": 941380001,
+      "item/cr65a_approved_by": "@outputs('Post_adaptive_card_and_wait_for_a_response')?['body/responder/displayName']",
+      "item/cr65a_resolved_at": "@utcNow()"
+    },
+    "host": {
+      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "connection": "shared_commondataserviceforapps",
+      "operationId": "UpdateOnlyRecord"
+    }
+  },
+  "metadata": {
+    "operationMetadataId": "9e889f2b-5e03-4167-a366-07a2e94e5d98"
+  }
+}

@@ -1,0 +1,240 @@
+{
+  "type": "If",
+  "expression": {
+    "and": [
+      {
+        "equals": [
+          "@outputs('Post_adaptive_card_and_wait_for_a_response')?['body/data/action']",
+          "approve"
+        ]
+      }
+    ]
+  },
+  "actions": {
+    "Update_a_row": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "entityName": "cr65a_reorderrecommendations",
+          "recordId": "@triggerOutputs()?['body/cr65a_reorderrecommendationid']",
+          "item/cr65a_status": 941380001,
+          "item/cr65a_approved_by": "@outputs('Post_adaptive_card_and_wait_for_a_response')?['body/responder/displayName']",
+          "item/cr65a_resolved_at": "@utcNow()"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+          "connection": "shared_commondataserviceforapps",
+          "operationId": "UpdateOnlyRecord"
+        }
+      },
+      "metadata": {
+        "operationMetadataId": "9e889f2b-5e03-4167-a366-07a2e94e5d98"
+      }
+    },
+    "Add_a_new_row": {
+      "type": "OpenApiConnection",
+      "inputs": {
+        "parameters": {
+          "entityName": "cr65a_collabhubposts",
+          "item/cr65a_approvedby": "@outputs('Post_adaptive_card_and_wait_for_a_response')?['body/responder/displayName']",
+          "item/cr65a_message": "재발주 요청이 승인되었습니다 - SKU:@{triggerOutputs()?['body/cr65a_sku_code']}",
+          "item/cr65a_posttype": 941380000,
+          "item/cr65a_relatedrecordid": "@triggerOutputs()?['body/cr65a_reorderrecommendationid']",
+          "item/cr65a_relatedskucode": "@triggerOutputs()?['body/cr65a_sku_code']"
+        },
+        "host": {
+          "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+          "connection": "shared_commondataserviceforapps",
+          "operationId": "CreateRecord"
+        }
+      },
+      "runAfter": {
+        "Update_a_row": [
+          "Succeeded"
+        ]
+      },
+      "metadata": {
+        "operationMetadataId": "a89a1a92-8ee4-42fa-82a9-b7f94b984c1d"
+      }
+    },
+    "Set_variable": {
+      "type": "SetVariable",
+      "inputs": {
+        "name": "varDecided",
+        "value": "@true"
+      },
+      "runAfter": {
+        "Add_a_new_row": [
+          "Succeeded"
+        ]
+      }
+    }
+  },
+  "else": {
+    "actions": {
+      "Condition_1": {
+        "type": "If",
+        "expression": {
+          "and": [
+            {
+              "equals": [
+                "outputs('Post_adaptive_card_and_wait_for_a_response')?['body/data/action']\n",
+                "ask_question"
+              ]
+            }
+          ]
+        },
+        "actions": {
+          "HTTP_1": {
+            "type": "Http",
+            "inputs": {
+              "uri": "https://teamscard.cognitiveservices.azure.com/openai/deployments/gpt-5.6-luna/chat/completions?api-version=2024-12-01-preview",
+              "method": "POST",
+              "headers": {
+                "api-key": "<REDACTED>",
+                "Content-Type": "application/json"
+              },
+              "body": {
+                "messages": [
+                  {
+                    "role": "system",
+                    "content": "당신은 재고 리스크에 대한 MD의 질문에 답하는 보조 도구입니다. 아래 데이터만 근거로 1~2문장으로 답하세요. 사실을 지어내지 말고, 주어진 값 밖의 추측은 하지 마세요. 단정적 표현보다 참고용 어조를 쓰세요. 반드시 JSON 스키마 {\"summary\": string, \"key_factor\": string, \"confidence\": number} 형식으로만 출력하세요."
+                  },
+                  {
+                    "role": "user",
+                    "content": "[근거 데이터]\nSKU: @{triggerBody()?['sku_code']}\nrisk_score: @{triggerBody()?['risk_score']}\npredicted_demand: @{triggerBody()?['predicted_demand']}\nrecommended_qty: @{triggerBody()?['recommended_qty']}\n\n[MD 질문]\n@{outputs('Post_adaptive_card_and_wait_for_a_response')?['body/data/user_question']}"
+                  }
+                ],
+                "max_completion_tokens": 300
+              }
+            },
+            "runtimeConfiguration": {
+              "contentTransfer": {
+                "transferMode": "Chunked"
+              }
+            }
+          },
+          "Parse_JSON_2": {
+            "type": "ParseJson",
+            "inputs": {
+              "content": "@body('HTTP_1')",
+              "schema": {
+                "choices": [
+                  {
+                    "message": {
+                      "content": "string",
+                      "role": "assistant"
+                    }
+                  }
+                ]
+              }
+            },
+            "runAfter": {
+              "HTTP_1": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Parse_JSON_3": {
+            "type": "ParseJson",
+            "inputs": {
+              "content": "body('Parse_JSON_2')?['choices']?[0]?['message']?['content']\n",
+              "schema": {
+                "summary": "string",
+                "key_factor": "string",
+                "confidence": 0.5
+              }
+            },
+            "runAfter": {
+              "Parse_JSON_2": [
+                "Succeeded"
+              ]
+            }
+          },
+          "Set_variable_2": {
+            "type": "SetVariable",
+            "inputs": {
+              "name": "varLastAnswer",
+              "value": "@body('Parse_JSON_3')"
+            },
+            "runAfter": {
+              "Parse_JSON_3": [
+                "Succeeded"
+              ]
+            }
+          }
+        },
+        "else": {
+          "actions": {
+            "Update_a_row_1": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "cr65a_reorderrecommendations",
+                  "recordId": "@triggerOutputs()?['body/cr65a_reorderrecommendationid']",
+                  "item/cr65a_status": 941380002,
+                  "item/cr65a_rejection_reason": "@{outputs('Post_adaptive_card_and_wait_for_a_response')?['body/data/rejection_tags']} -직접입력 : @{outputs('Post_adaptive_card_and_wait_for_a_response')?['body/data/rejection_text']}",
+                  "item/cr65a_resolved_at": "@utcNow()"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connection": "shared_commondataserviceforapps",
+                  "operationId": "UpdateOnlyRecord"
+                }
+              },
+              "metadata": {
+                "operationMetadataId": "b9074c0c-cd12-4be7-b596-a508e22c0a10"
+              }
+            },
+            "Add_a_new_row_1": {
+              "type": "OpenApiConnection",
+              "inputs": {
+                "parameters": {
+                  "entityName": "cr65a_collabhubposts",
+                  "item/cr65a_approvedby": "@outputs('Post_adaptive_card_and_wait_for_a_response')?['body/responder/displayName']",
+                  "item/cr65a_message": "재발주 요청이 반려되었습니다 - SKU:@{triggerOutputs()?['body/cr65a_sku_code']}",
+                  "item/cr65a_posttype": 941380001,
+                  "item/cr65a_relatedrecordid": "@triggerOutputs()?['body/cr65a_reorderrecommendationid']",
+                  "item/cr65a_relatedskucode": "@triggerOutputs()?['body/cr65a_sku_code']"
+                },
+                "host": {
+                  "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+                  "connection": "shared_commondataserviceforapps",
+                  "operationId": "CreateRecord"
+                }
+              },
+              "runAfter": {
+                "Update_a_row_1": [
+                  "Succeeded"
+                ]
+              },
+              "metadata": {
+                "operationMetadataId": "337e481d-371e-4fad-90be-6e409a10e806"
+              }
+            },
+            "Set_variable_1": {
+              "type": "SetVariable",
+              "inputs": {
+                "name": "varDecided",
+                "value": "@true"
+              },
+              "runAfter": {
+                "Add_a_new_row_1": [
+                  "Succeeded"
+                ]
+              }
+            }
+          }
+        }
+      }
+    }
+  },
+  "runAfter": {
+    "Post_adaptive_card_and_wait_for_a_response": [
+      "Succeeded"
+    ]
+  },
+  "metadata": {
+    "operationMetadataId": "dbd51a80-4c9d-4e5d-bf77-aa84ff1d094d"
+  }
+}

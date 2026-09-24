@@ -1,0 +1,26 @@
+{
+  "type": "OpenApiConnection",
+  "inputs": {
+    "parameters": {
+      "entityName": "cr65a_collabhubposts",
+      "item/cr65a_approvedby": "@outputs('Post_adaptive_card_and_wait_for_a_response')?['body/responder/displayName']",
+      "item/cr65a_message": "재발주 요청이 반려되었습니다 - SKU:@{triggerOutputs()?['body/cr65a_sku_code']}",
+      "item/cr65a_posttype": 941380001,
+      "item/cr65a_relatedrecordid": "@triggerOutputs()?['body/cr65a_reorderrecommendationid']",
+      "item/cr65a_relatedskucode": "@triggerOutputs()?['body/cr65a_sku_code']"
+    },
+    "host": {
+      "apiId": "/providers/Microsoft.PowerApps/apis/shared_commondataserviceforapps",
+      "connection": "shared_commondataserviceforapps",
+      "operationId": "CreateRecord"
+    }
+  },
+  "runAfter": {
+    "Update_a_row_1": [
+      "Succeeded"
+    ]
+  },
+  "metadata": {
+    "operationMetadataId": "337e481d-371e-4fad-90be-6e409a10e806"
+  }
+}
