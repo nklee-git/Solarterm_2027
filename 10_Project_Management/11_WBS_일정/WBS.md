@@ -128,7 +128,7 @@ gantt
 - **ML 결과 적재 테스트** — 실제 예측 결과 Dataverse 적재 검증
   - ✅ 완료 (9/22 최민 확인)
 - **held-out(정답지) 데이터 최종 고정** — 배포 이후 생성(9/21 최민 합의) — 기간 8/21~9/20, generate_v5 확장·원래 데이터와 같은 규칙, 베이스 시나리오, 난수 시드 고정, 학습 데이터와 분리 저장
-  - 작업대기
+  - 작업대기 → 9/23 나경 생성 완료(4종) → [[50.2-검증-수요예측MAPE]] (xlsx 담당 · 상태 갱신 확인 예정)
 - **스키마 동결·예외처리** — 최종 스키마 freeze, 예외 케이스 점검
   - 작업대기
 - **Data Factory 증빙용 최소 파이프라인** — 실 오케스트레이션 없이 Databricks 잡 트리거만, 42-work-order-choimin 7절
@@ -151,7 +151,7 @@ gantt
 <details><summary>기능 상세 · 진행 메모</summary>
 
 - **피처 엔지니어링 + SKU별 재고·위험도·추천발주량 산출** — 체형·컬러·날씨·프로모션 피처 설계, Databricks 노트북 구성. 작업요약서(9/16): Blob CSV 5종 로드→데이터 마트→정책 재현→HUB 기준 추천 96건. 발주 선별=HUB 가용재고<=재주문점 AND BASIC 라인(TREND 제외)
-  - ✅ 대폭 진행 (9/17 보고) — 9/21 확인: 예측 모델 프로토타입 있음(과거 판매데이터 학습), predicted_demand 빈 값 없이 적재(나경 확인).  reorder_point 520개 SKU 전체 정책값 일치 검증 완료(2026-08-20 기준 100%). ⚠️ inventory vs inventory_by_location 소스 확인 필요
+  - ✅ 대폭 진행 (9/17 보고) — 9/21 확인: 예측 모델 프로토타입 있음(과거 판매데이터 학습), predicted_demand 빈 값 없이 적재(나경 확인) → 9/24 확인: Databricks는 학습 없이 고정 공식(`9.469 × tier_ratio × 52`)으로 계산([[23.0-개요]]).  reorder_point 520개 SKU 전체 정책값 일치 검증 완료(2026-08-20 기준 100%). ⚠️ inventory vs inventory_by_location 소스 확인 필요
   - 9/22 확인: 재고 소스 확인 완료(임현제, 세부 결과는 팀원 비고 없음 — 필요시 재확인 권장)
 - **고위험 추천 실적재** — 고위험 추천 3건 ReorderRecommendation 실제 적재(9/17), 전체 SKU 확대는 미정 / 9/18: Databricks 위험재고 감지 Job 구성 완료 — 신규 Pending 추천만 자동 적재(기존 Pending SKU 제외, 중복방지) / 적재 경로: Entra ID Client Credentials OAuth → Dataverse Web API cr65a_reorderrecommendations, 테스트 3건 HTTP 201(Pending)
   - 진행중 — 9/18 Job 자동화 완료(신규 Pending만 적재, 중복방지), bricks 10분 주기 스케줄 대상. ⚠️ 같은 날 오전 제기된 Blob SAS 인증 오류(FileReadException)가 실제 해결된 것인지 확인 필요
