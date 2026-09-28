@@ -1,0 +1,597 @@
+<!DOCTYPE html>
+<html lang="ko">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1">
+<title>NQNQ 대시보드 · 녹화 목업</title>
+<link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/pretendard@1.3.9/dist/web/static/pretendard.min.css">
+<!--
+  녹화용 목업 (화면 예시 · 프로토타입) — 61.5 시연 녹화 지시서 4절 구성 그대로
+  단축키: 1 홈 · 2 협업 허브 · 3 승인이력 · 4 예측대조 · 5 스마트 재고조회 · 6 실시간 생성 모듈
+          R 현재 화면 처음 상태로 · P "화면 예시" 표시 켜기/끄기 · F11 전체 화면
+  수치: 아래 DATA 블록 한곳에서 고친다. "TODO"가 붙은 값은 실제 값으로 바꿔야 하는 자리
+-->
+<style>
+:root{
+  --bg:#0a0810; --side:#110d16;
+  --card-a:rgba(255,255,255,.08); --card-b:rgba(255,255,255,.015); --card-line:rgba(255,255,255,.09);
+  --t1:#fff; --t2:rgba(255,255,255,.62); --t3:rgba(255,255,255,.45);
+  --pink:#F33283; --pink2:#FF80B4; --pink3:#FFADD7; --violet:#7C3AED;
+  --grid:rgba(255,255,255,.07);
+  --pending:#f5a524; --ok:#34d399; --no:#fb7185;
+  --risk1:#fde7b0; --risk2:#f59e0b; --risk3:#ea580c;
+}
+*{box-sizing:border-box}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--t1);
+  font-family:"Pretendard","Pretendard Variable","Malgun Gothic","Segoe UI",sans-serif;-webkit-font-smoothing:antialiased}
+body{overflow:hidden}
+.app{display:flex;height:100vh;
+  background:
+    radial-gradient(900px 500px at 100% 0%, rgba(243,50,131,.30), transparent 62%),
+    radial-gradient(800px 500px at 0% 100%, rgba(124,58,237,.24), transparent 62%),
+    var(--bg)}
+/* ---------- sidebar ---------- */
+aside{width:236px;flex-shrink:0;background:rgba(17,13,22,.82);border-right:1px solid var(--card-line);
+  padding:28px 18px;display:flex;flex-direction:column;gap:4px}
+.brand{display:flex;align-items:center;gap:10px;padding:0 8px;margin-bottom:30px}
+.logo{width:36px;height:36px;border-radius:11px;background:linear-gradient(135deg,#ff4d94,#7c1150);
+  display:flex;align-items:center;justify-content:center;font-weight:800;font-size:13px;letter-spacing:-.5px}
+.brand b{font-size:16px}
+.brand small{display:block;font-size:11px;color:var(--t3);font-weight:400;margin-top:1px}
+.nav{display:flex;align-items:center;gap:12px;padding:12px 13px;border-radius:12px;cursor:pointer;
+  color:var(--t2);font-size:14.5px;border:1px solid transparent;transition:background .2s}
+.nav:hover{background:rgba(255,255,255,.05)}
+.nav svg{width:19px;height:19px;stroke:currentColor;fill:none;stroke-width:1.8;stroke-linecap:round;stroke-linejoin:round;opacity:.75}
+.nav.on{color:var(--t1);font-weight:600;background:linear-gradient(135deg,rgba(243,50,131,.32),rgba(124,58,237,.22));
+  border-color:rgba(243,50,131,.35)}
+.nav.on svg{stroke:var(--pink2);opacity:1}
+.nav.sub{margin-top:auto;font-size:13px}
+.side-foot{font-size:11px;color:var(--t3);padding:12px 13px 0;border-top:1px solid var(--card-line);margin-top:10px}
+/* ---------- main ---------- */
+main{flex:1;min-width:0;overflow-y:auto;overflow-x:hidden;scroll-behavior:smooth}
+.page{display:none;max-width:1640px;margin:0 auto;padding:34px 44px 60px}
+.page.on{display:block;animation:fade .35s ease}
+@keyframes fade{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.head{display:flex;align-items:flex-end;justify-content:space-between;margin-bottom:22px;gap:20px}
+.head h1{margin:0;font-size:25px;font-weight:700;letter-spacing:-.3px}
+.head p{margin:5px 0 0;color:var(--t3);font-size:13.5px}
+.card{background:linear-gradient(135deg,var(--card-a),var(--card-b));border:1px solid var(--card-line);
+  border-radius:18px;padding:20px 22px;backdrop-filter:blur(6px)}
+.card h3{margin:0 0 14px;font-size:15px;font-weight:600;display:flex;align-items:center;gap:8px}
+.grid{display:grid;gap:16px}
+.g5{grid-template-columns:repeat(5,1fr)} .g4{grid-template-columns:repeat(4,1fr)} .g3{grid-template-columns:repeat(3,1fr)}
+.kpi .lbl{font-size:13px;color:var(--t2)}
+.kpi .val{font-size:30px;font-weight:700;margin-top:10px;letter-spacing:-.5px;white-space:nowrap}
+.kpi .val u{text-decoration:none;color:var(--pink2);font-size:16px;font-weight:600;margin-left:3px}
+.kpi .sub{font-size:12px;color:var(--t3);margin-top:8px}
+.up{color:var(--ok)} .down{color:var(--no)}
+.btn{display:inline-flex;align-items:center;gap:7px;padding:9px 16px;border-radius:11px;font-size:13px;font-weight:600;
+  cursor:pointer;border:1px solid var(--card-line);background:rgba(255,255,255,.06);color:var(--t1);font-family:inherit}
+.btn:hover{background:rgba(255,255,255,.1)}
+.btn.pk{background:linear-gradient(135deg,var(--pink),#c81158);border-color:transparent}
+.btn.pk:hover{filter:brightness(1.1)}
+.btn svg{width:15px;height:15px;stroke:currentColor;fill:none;stroke-width:2;stroke-linecap:round;stroke-linejoin:round}
+.chip{display:inline-flex;align-items:center;padding:8px 15px;border-radius:999px;font-size:13px;cursor:pointer;
+  color:var(--t2);background:rgba(255,255,255,.05);border:1px solid var(--card-line);transition:all .2s;white-space:nowrap}
+.chip:hover{color:var(--t1);border-color:rgba(243,50,131,.45)}
+.chip.on{color:#fff;font-weight:600;background:linear-gradient(135deg,var(--pink),#c81158);border-color:transparent}
+.tag{display:inline-block;padding:3px 9px;border-radius:999px;font-size:11.5px;font-weight:600}
+.st-P{background:rgba(245,165,36,.16);color:var(--pending)}
+.st-A{background:rgba(52,211,153,.16);color:var(--ok)}
+.st-R{background:rgba(251,113,133,.16);color:var(--no)}
+.ref{background:rgba(255,173,215,.14);color:var(--pink3);font-size:11px;padding:3px 8px;border-radius:6px;font-weight:600}
+table{width:100%;border-collapse:collapse;font-size:13.5px}
+th{text-align:left;color:var(--t3);font-weight:500;font-size:12px;padding:10px 12px;border-bottom:1px solid var(--card-line);white-space:nowrap}
+td{padding:12px 12px;border-bottom:1px solid rgba(255,255,255,.05);white-space:nowrap}
+tr.hl td{background:rgba(243,50,131,.08)}
+tbody tr{transition:background .6s}
+.mono{font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px}
+.num{text-align:right;font-variant-numeric:tabular-nums}
+.riskbar{display:flex;align-items:center;gap:8px}
+.riskbar .bar{width:74px;height:7px;border-radius:5px;background:rgba(255,255,255,.08);overflow:hidden}
+.riskbar .bar i{display:block;height:100%;border-radius:5px;background:linear-gradient(90deg,var(--risk1),var(--risk3))}
+.input{flex:1;display:flex;align-items:center;padding:12px 15px;border-radius:12px;font-size:14px;
+  background:rgba(255,255,255,.05);border:1px solid var(--card-line);color:var(--t1);min-height:46px;cursor:text}
+.input.ph{color:var(--t3)}
+.caret::after{content:"";display:inline-block;width:1.5px;height:17px;background:var(--pink2);margin-left:2px;vertical-align:-3px;animation:blink 1s steps(1) infinite}
+@keyframes blink{50%{opacity:0}}
+.toast{position:fixed;right:34px;bottom:30px;padding:14px 20px;border-radius:14px;font-size:14px;
+  background:linear-gradient(135deg,rgba(52,211,153,.22),rgba(52,211,153,.08));border:1px solid rgba(52,211,153,.4);
+  opacity:0;transform:translateY(10px);transition:all .35s;pointer-events:none;z-index:50}
+.toast.on{opacity:1;transform:none}
+.proto{position:fixed;left:254px;bottom:18px;z-index:60;font-size:12px;padding:6px 12px;border-radius:8px;
+  background:rgba(0,0,0,.55);border:1px solid rgba(255,255,255,.18);color:var(--t2);display:none}
+.proto.on{display:block}
+.loading{display:flex;align-items:center;gap:10px;color:var(--t2);font-size:13.5px;padding:18px 0}
+.dots i{display:inline-block;width:6px;height:6px;margin-right:4px;border-radius:50%;background:var(--pink2);animation:dot 1s infinite}
+.dots i:nth-child(2){animation-delay:.15s}.dots i:nth-child(3){animation-delay:.3s}
+@keyframes dot{0%,80%,100%{opacity:.25}40%{opacity:1}}
+.fadein{animation:fade .45s ease}
+.still *,.still *::before,.still *::after{animation:none!important;transition:none!important}
+svg text{font-family:inherit}
+.seg{display:inline-flex;background:rgba(255,255,255,.05);border:1px solid var(--card-line);border-radius:12px;padding:4px;gap:4px}
+.seg span{padding:8px 16px;border-radius:9px;font-size:13px;color:var(--t2);cursor:pointer}
+.seg span.on{background:linear-gradient(135deg,var(--pink),#c81158);color:#fff;font-weight:600}
+.legend{display:flex;gap:18px;font-size:12.5px;color:var(--t2)}
+.legend i{display:inline-block;width:18px;height:3px;border-radius:2px;margin-right:6px;vertical-align:middle}
+.badge-new{animation:pulse 1.6s ease 2}
+@keyframes pulse{0%{box-shadow:0 0 0 0 rgba(243,50,131,.55)}100%{box-shadow:0 0 0 14px rgba(243,50,131,0)}}
+.drawer{position:fixed;top:0;right:0;height:100vh;width:460px;background:#15101b;border-left:1px solid var(--card-line);
+  transform:translateX(100%);transition:transform .35s ease;z-index:40;padding:28px;overflow-y:auto}
+.drawer.on{transform:none}
+.log{height:360px;overflow:hidden;font-family:"Cascadia Mono",Consolas,monospace;font-size:12.5px;line-height:1.75;
+  background:rgba(0,0,0,.35);border-radius:12px;padding:14px 16px;border:1px solid var(--card-line)}
+.log div{white-space:nowrap;animation:fade .3s ease}
+.switch{width:38px;height:22px;border-radius:12px;background:rgba(255,255,255,.14);position:relative;cursor:pointer;flex-shrink:0;transition:background .2s}
+.switch::after{content:"";position:absolute;top:3px;left:3px;width:16px;height:16px;border-radius:50%;background:#fff;transition:left .2s}
+.switch.on{background:var(--pink)} .switch.on::after{left:19px}
+</style>
+</head>
+<body>
+<div class="app">
+  <aside>
+    <div class="brand"><div class="logo">NQ</div><div><b>NQNQ</b><small>재고 · 재발주 대시보드</small></div></div>
+    <div class="nav" data-go="home"><svg viewBox="0 0 24 24"><path d="M4 11.5 12 4l8 7.5"/><path d="M6 10v9a1 1 0 0 0 1 1h3v-6h4v6h3a1 1 0 0 0 1-1v-9"/></svg>홈</div>
+    <div class="nav" data-go="collab"><svg viewBox="0 0 24 24"><path d="M4 5h16v11H8l-4 4V5Z"/></svg>협업 허브</div>
+    <div class="nav" data-go="approval"><svg viewBox="0 0 24 24"><circle cx="12" cy="12" r="8.3"/><path d="M8.4 12.4l2.5 2.5 4.7-4.9"/></svg>승인이력</div>
+    <div class="nav" data-go="forecast"><svg viewBox="0 0 24 24"><path d="M4 20h16"/><path d="M7 20v-6"/><path d="M12.5 20V6"/><path d="M18 20v-9"/></svg>예측대조</div>
+    <div class="nav" data-go="lookup"><svg viewBox="0 0 24 24"><circle cx="10.3" cy="10.3" r="6.3"/><path d="M19.5 19.5l-4.8-4.8"/></svg>스마트 재고조회</div>
+    <div class="nav sub" data-go="live"><svg viewBox="0 0 24 24"><path d="M13 3 4 14h7l-1 7 9-11h-7l1-7Z"/></svg>실시간 생성 모듈</div>
+    <div class="side-foot">MD 계정 · 데모</div>
+  </aside>
+
+  <main id="main">
+  <!-- ================= 홈 (C9) ================= -->
+  <section class="page" id="p-home">
+    <div class="head"><div><h1>홈</h1><p>이번 달 판매 · 재고 현황 — 운영 데이터 기준</p></div>
+      <div style="font-size:12.5px;color:var(--t3)">마지막 갱신 <span id="homeTime"></span></div></div>
+    <div class="grid g5" id="kpis"></div>
+    <div class="grid" style="grid-template-columns:1.45fr 1fr;margin-top:16px">
+      <div class="card"><h3>최근 14일 매출 추이 <span style="margin-left:auto;font-size:11.5px;color:var(--t3);font-weight:400">Power BI</span></h3><div id="salesChart"></div></div>
+      <div class="card"><h3>카테고리별 재고 현황 <span style="margin-left:auto;font-size:11.5px;color:var(--t3);font-weight:400">Power BI</span></h3><div id="invChart"></div></div>
+    </div>
+  </section>
+
+  <!-- ================= 협업 허브 (C5 · C6) ================= -->
+  <section class="page" id="p-collab">
+    <div class="head"><div><h1>협업 허브</h1><p>승인 · 반려 결과가 담당 부서에 자동으로 전달됩니다</p></div></div>
+    <div class="seg" style="margin-bottom:18px"><span class="on">게시물</span><span>공지사항</span><span>파일</span><span>채팅</span></div>
+    <div id="posts" class="grid" style="gap:12px"></div>
+  </section>
+
+  <!-- ================= 승인이력 (C4 끝 · C5) ================= -->
+  <section class="page" id="p-approval">
+    <div class="head"><div><h1>승인이력</h1><p>AI 재발주 추천 — Teams 카드 · 앱에서 승인 · 반려</p></div>
+      <button class="btn" id="btnRefresh"><svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>새로고침</button></div>
+    <div class="grid g4" id="apSummary"></div>
+    <div class="card" style="margin-top:16px;padding:14px 18px 6px">
+      <div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap;margin-bottom:6px">
+        <span class="chip on">전체</span><span class="chip">대기</span><span class="chip">승인</span><span class="chip">반려</span>
+        <span style="width:1px;height:22px;background:var(--card-line);margin:0 6px"></span>
+        <span class="chip">카테고리 ▾</span><span class="chip">인기도 ▾</span>
+        <div class="input ph" style="max-width:260px;min-height:38px;padding:8px 13px;font-size:13px;margin-left:auto">SKU 검색</div>
+        <span class="chip">정렬: 위험도 ▾</span>
+      </div>
+      <table><thead><tr><th>SKU</th><th>스타일명</th><th>카테고리 · 컬러 · 사이즈</th><th>인기도</th><th>위험도</th><th class="num">예측수요</th><th class="num">추천수량</th><th>상태</th><th>생성일시</th></tr></thead>
+      <tbody id="apRows"></tbody></table>
+    </div>
+  </section>
+
+  <!-- ================= 예측대조 (C1 · C2) ================= -->
+  <section class="page" id="p-forecast">
+    <div class="head"><div><h1>예측대조</h1><p>학습에 쓰지 않은 기간의 실제 판매와 예측을 비교합니다</p></div>
+      <div style="display:flex;gap:10px;align-items:center">
+        <span id="retrain" style="font-size:12.5px;color:var(--t2);display:none">● 마지막 재학습 <b style="color:var(--t1)">9/28 00:10</b> (일간)</span>
+        <div class="seg" id="range"><span data-r="val" class="on">검증 구간</span><span data-r="ops">운영 구간</span><span data-r="all">전체</span></div>
+      </div></div>
+    <div class="grid g3" id="fcCards"></div>
+    <div class="card" style="margin-top:16px">
+      <div style="display:flex;align-items:center;justify-content:space-between;margin-bottom:6px">
+        <h3 style="margin:0" id="chartTitle">일별 판매량 — 실제 vs 예측</h3>
+        <div class="legend"><span><i style="background:#fff"></i>실제</span><span><i style="background:rgba(255,255,255,.35)"></i>고정 공식</span><span><i style="background:var(--pink)"></i>학습 모델 M2+</span></div>
+      </div>
+      <div id="fcChart"></div>
+    </div>
+    <div class="grid" style="grid-template-columns:1fr 1.25fr;margin-top:16px">
+      <div class="card"><h3>카테고리별 주 오차 <span class="ref">참고값</span></h3>
+        <div style="display:flex;gap:6px;flex-wrap:wrap;margin-bottom:12px" id="catChips"></div>
+        <div id="catBars"></div></div>
+      <div class="card"><h3>SKU별 오차 <span class="ref">참고값</span><span id="skuNote" style="margin-left:auto;font-size:11.5px;color:var(--t3);font-weight:400"></span></h3>
+        <table><thead><tr><th>SKU</th><th>스타일명</th><th class="num">실측</th><th class="num">예측</th><th class="num">오차</th></tr></thead><tbody id="skuRows"></tbody></table></div>
+    </div>
+    <p style="font-size:12px;color:var(--t3);margin-top:12px">평균 오차율은 주 × 전체 합계 기준. 카테고리 · SKU 값은 전체 예측을 재학습 시점 판매 비중으로 나눈 참고값입니다.</p>
+  </section>
+
+  <!-- ================= 스마트 재고조회 (C7) ================= -->
+  <section class="page" id="p-lookup">
+    <div class="head"><div><h1>스마트 재고조회</h1><p>숫자는 검증된 쿼리로 조회하고, AI가 결과를 문장으로 요약합니다</p></div></div>
+    <div class="grid" style="grid-template-columns:1.4fr 1fr;align-items:start">
+      <div class="card">
+        <h3>숫자 질문 · 질문 칩</h3>
+        <div style="display:flex;flex-wrap:wrap;gap:8px" id="qChips"></div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <div class="input ph" id="nlInput">숫자로 답할 수 있는 질문을 입력하세요 (예: 이번 주 TOP 카테고리 판매 추이)</div>
+          <button class="btn pk" id="nlSend">전송</button>
+        </div>
+        <div id="qResult" style="margin-top:16px;border-top:1px solid var(--card-line);padding-top:6px;min-height:340px">
+          <div style="color:var(--t3);font-size:13px;padding:24px 0">칩을 누르거나 질문을 입력하면 결과가 여기에 표시됩니다.</div>
+        </div>
+      </div>
+      <div class="card" style="display:flex;flex-direction:column;min-height:560px">
+        <h3>정책 질문 · 채팅</h3>
+        <div id="chat" style="display:flex;flex-direction:column;gap:12px;flex:1">
+          <div style="font-size:12.5px;color:var(--t3)">재고 · 발주 정책 문서 5종을 근거로 답합니다. 문서에 없는 내용은 없다고 답합니다.</div>
+        </div>
+        <div style="display:flex;gap:8px;margin-top:14px">
+          <div class="input ph" id="polInput">정책 문서에 대해 질문하세요…</div>
+          <button class="btn pk" id="polSend">전송</button>
+        </div>
+      </div>
+    </div>
+  </section>
+
+  <!-- ================= 실시간 생성 모듈 (C8) ================= -->
+  <section class="page" id="p-live">
+    <div class="head"><div><h1>실시간 데이터 생성 모듈</h1><p>주문 · 반품 · 불량 · 입고 이벤트를 운영과 같은 DB 구조로 만들어 넣습니다</p></div>
+      <div style="display:flex;gap:8px"><button class="btn pk" id="liveStart"><svg viewBox="0 0 24 24"><path d="M7 5v14l11-7L7 5Z"/></svg>시작</button>
+      <button class="btn" id="liveStop"><svg viewBox="0 0 24 24"><rect x="6" y="6" width="12" height="12" rx="1.5"/></svg>정지</button></div></div>
+    <div class="grid" style="grid-template-columns:340px 1fr;align-items:start">
+      <div class="card">
+        <h3>설정</h3>
+        <div id="evTypes" style="display:flex;flex-direction:column;gap:12px"></div>
+        <div style="margin-top:18px;font-size:13px;color:var(--t2)">생성 주기</div>
+        <div class="seg" style="margin-top:8px" id="tick"><span data-t="2" class="on">2초</span><span data-t="5">5초</span><span data-t="10">10초</span></div>
+        <div style="margin-top:18px;font-size:13px;color:var(--t2)">대상 DB</div>
+        <div class="input" style="margin-top:8px;min-height:40px;font-size:13px">테스트 DB (로컬)</div>
+        <div style="margin-top:18px;display:flex;align-items:center;gap:8px;font-size:13px;color:var(--t2)">상태 <span class="tag st-P" id="liveState" style="margin-left:auto">대기</span></div>
+      </div>
+      <div>
+        <div class="grid g4" id="liveCounters"></div>
+        <div class="card" style="margin-top:16px"><h3>이벤트 로그 <span id="liveClock" style="margin-left:auto;font-size:12px;color:var(--t3);font-weight:400"></span></h3><div class="log" id="liveLog"></div></div>
+      </div>
+    </div>
+  </section>
+  </main>
+</div>
+
+<!-- 승인이력 상세 드로어 -->
+<div class="drawer" id="drawer"></div>
+<div class="toast" id="toast"></div>
+<div class="proto" id="proto">화면 예시 (프로토타입)</div>
+
+<script>
+/* =====================================================================
+   DATA — 수치는 여기서만 고친다
+   출처: 30.DATA/33.forecast/out/app_forecast_compare.json(검증 구간),
+         26.2-로직 2-5절(운영 구간 9/21~9/27 카테고리 합계), 61.5 주인공 SKU 표
+   ===================================================================== */
+const DATA = {
+  hero: { sku:"NQ-TOP-001-M-BLK", style:"스퀘어라인 기본티", opt:"TOP · BLK · M", tier:"HERO",
+          demand:1824, qty:1885, risk:32 },
+  // 검증 구간 8/21~9/20 — [날짜, 실제, M2+, 고정 공식]
+  val: [["08-21",3315,3293,4924],["08-22",4903,4678,4924],["08-23",4897,4736,4924],["08-24",3310,3859,4924],["08-25",3406,3330,4924],["08-26",3288,3315,4924],["08-27",3382,3288,4924],["08-28",3382,3268,4924],["08-29",4983,4667,4924],["08-30",4855,4678,4924],["08-31",3449,3703,4924],["09-01",4369,4321,4924],["09-02",4275,4286,4924],["09-03",4219,4283,4924],["09-04",4101,3424,4924],["09-05",6288,4911,4924],["09-06",6230,4903,4924],["09-07",3996,3828,4924],["09-08",3957,3567,4924],["09-09",4074,3521,4924],["09-10",4196,3404,4924],["09-11",4140,4001,4924],["09-12",5792,5792,4924],["09-13",5809,5740,4924],["09-14",4088,4315,4924],["09-15",4354,4132,4924],["09-16",4095,4078,4924],["09-17",4310,4039,4924],["09-18",4268,4092,4924],["09-19",6194,5893,4924],["09-20",6300,5845,4924]],
+  // 운영 구간 9/21~9/27 — 주 합계는 실제 33,088 · 예측 33,383(26.2 표)와 같음. 일별 분배는 근사값 (TODO: SQL v_actual_daily 값으로 교체 가능)
+  ops: [["09-21",4948,4844,4924],["09-22",4019,4179,4924],["09-23",4164,4158,4924],["09-24",4047,4122,4924],["09-25",4217,4170,4924],["09-26",5782,5920,4924],["09-27",5911,5990,4924]],
+  // 9/28 이후 M2+ 예측(점선)
+  future: [["09-28",4879],["09-29",4209],["09-30",4188],["10-01",4151],["10-02",4199],["10-03",5961],["10-04",6032]],
+  markers: [["08-23","처서"],["09-01","분기 전환"],["09-08","백로"]],
+  mape: { m2:4.7, fixed:11.4 },
+  // 카테고리 주 오차 — 검증 구간(9/23 진단) / 운영 구간 9/21~9/27(26.2 표)
+  catVal: [["TOP",9.7],["PNT",44.1],["CLR",52.9],["OUT",60.9],["DRS",null],["ACC",null]],
+  catOps: [["TOP",12895,12640,2.0],["OUT",7168,4424,38.3],["PNT",5365,6350,18.4],["CLR",4599,7399,60.9],["DRS",2598,1520,41.5],["ACC",463,1049,126.6]],
+  skuVal: [["NQ-TOP-001-M-BLK","스퀘어라인 기본티",1166,834,28.5],["NQ-TOP-001-XL-SKB","스퀘어라인 기본티",182,766,321.0],["NQ-PNT-001-M-KHK","5-Length 슬랙스",204,683,234.8],["NQ-ACC-BAG-001-FREE-BRN","BAG 액세서리",218,707,224.3],["NQ-CLR-WRM-001-L-IVR","WRM 퍼스널컬러 베이직 탑",213,604,183.6],["NQ-OUT-002-L-BEG","롱 트렌치코트",105,287,173.1]],
+  skuOps: [["NQ-TOP-001-M-BLK","스퀘어라인 기본티",397,239,39.8],["—","드롭숄더 아우터 (S · 그레이)",505,245,51.5]],
+  // 홈 KPI — TODO: 운영 DB 집계값으로 교체 (매출 · AOV · 반품율은 기존 대시보드 값)
+  kpi: [["이번 달 매출","58.6","억 원","전월 대비 ▲ 6.2%","up"],["재고 회전율","3.8","회","TODO 실제 값","" ],["반품율","14.6","%","R05 쇼룸 제외","" ],["평균 주문금액","81,225","원","전월 대비 ▲ 1.4%","up"],["재구매율","30.0","%","표본 기준 추정치",""]],
+  sales14: [5210,4870,6320,6410,5190,4420,4380, 4948,4019,4164,4047,4217,5782,5911], // 판매 수량 (TODO)
+  inv: [["TOP",18400],["PNT",12900],["OUT",7300],["CLR",9800],["DRS",4100],["ACC",2600]], // TODO
+  // 승인이력 표 — 주인공 외 행은 화면 채우기용 (TODO: Dataverse 값으로 교체 가능)
+  rows: [
+    ["NQ-TOP-001-M-BLK","스퀘어라인 기본티","TOP · BLK · M","HERO",32,1824,1885,"P","09-28 09:12"],
+    ["NQ-PNT-001-M-KHK","5-Length 슬랙스","PNT · KHK · M","HERO",27,1320,1380,"P","09-28 09:12"],
+    ["NQ-TOP-001-L-WHT","스퀘어라인 기본티","TOP · WHT · L","HERO",24,1210,1250,"P","09-28 09:12"],
+    ["NQ-CLR-WRM-001-L-IVR","WRM 퍼스널컬러 베이직 탑","CLR · IVR · L","STEADY",18,640,610,"P","09-28 09:12"],
+    ["NQ-TOP-001-3XL-NVY","스퀘어라인 기본티","TOP · NVY · 3XL","HERO",12,310,300,"R","09-27 17:40"],
+    ["NQ-OUT-002-L-BEG","롱 트렌치코트","OUT · BEG · L","STEADY",15,420,400,"A","09-27 10:05"],
+    ["NQ-PNT-001-L-BLK","5-Length 슬랙스","PNT · BLK · L","HERO",21,980,1000,"A","09-27 10:05"],
+    ["NQ-ACC-BAG-001-FREE-BRN","BAG 액세서리","ACC · BRN · FREE","NICHE",9,150,140,"A","09-26 10:02"]
+  ],
+  // 스마트 재고조회 칩 — TODO: 위험 SKU 값은 C3 비교표(셀 21) 값으로 교체
+  chips: {
+    top5_risk_sku: { q:"가장 위험한 SKU 5개는?", cols:["SKU","스타일명","위험도","예측수요","추천수량"],
+      rows:[["NQ-TOP-001-M-BLK","스퀘어라인 기본티",32,1824,1885],["NQ-PNT-001-M-KHK","5-Length 슬랙스",27,1320,1380],["NQ-TOP-001-L-WHT","스퀘어라인 기본티",24,1210,1250],["NQ-PNT-001-L-BLK","5-Length 슬랙스",21,980,1000],["NQ-CLR-WRM-001-L-IVR","WRM 퍼스널컬러 베이직 탑",18,640,610]],
+      bar:2, sum:"대기 중인 추천 가운데 위험도가 가장 높은 SKU는 NQ-TOP-001-M-BLK(32)이며, 상위 5개 중 3개가 HERO 상품입니다." },
+    returns_by_category: { q:"이번 주 반품 많은 카테고리는?", cols:["카테고리","반품 건수","반품율"],
+      rows:[["PNT",1012,"18.9%"],["TOP",1934,"15.0%"],["OUT",1176,"16.4%"],["DRS",362,"13.9%"],["CLR",441,"9.6%"],["ACC",33,"7.1%"]], bar:1,
+      sum:"이번 주 반품 건수는 TOP(1,934건)이 가장 많고, 반품율은 PNT(18.9%)가 가장 높습니다. (R05 쇼룸 체험 제외)" },
+    revenue_by_channel: { q:"이번 달 채널별 매출은?", cols:["채널","매출(억 원)","비중"],
+      rows:[["ZIGZAG",31.2,"53.2%"],["OFFLINE",17.9,"30.5%"],["WHOLESALE",9.5,"16.2%"]], bar:1,
+      sum:"이번 달 매출 58.6억 원 중 ZIGZAG가 31.2억 원(53.2%)으로 가장 큽니다." },
+    avg_sales_by_tier: { q:"인기도 티어별 평균 판매량은?", cols:["티어","SKU 수","SKU당 일평균 판매"],
+      rows:[["HERO",120,14.2],["STEADY",250,6.1],["NICHE",150,2.3]], bar:2,
+      sum:"HERO 상품의 SKU당 일평균 판매는 14.2개로 NICHE(2.3개)의 약 6배입니다." }
+  },
+  nl: { q:"이번 주 TOP 카테고리 판매 추이 보여줘", cols:["날짜","TOP 판매량"],
+        rows:[["09-21",1930],["09-22",1570],["09-23",1620],["09-24",1580],["09-25",1640],["09-26",2250],["09-27",2305]],
+        sum:"9/21~9/27 TOP 판매량은 12,895개이며, 주말(9/26~27)에 하루 2,250개 이상으로 가장 많았습니다." },
+  policy: { q:"반려된 발주는 어떻게 처리해?",
+        a:"반려하면 추천 상태가 <b>Rejected</b>로 바뀌고, 선택한 사유 태그에 따라 담당 부서로 자동 전달됩니다. 예를 들어 <b>#체형스펙수정</b>은 테크니컬 디자인 담당, <b>#생산지연</b>은 생산 · SCM 담당에게 협업 허브 게시물과 Teams 메시지가 생성됩니다. 같은 SKU는 다음 판정 주기에 다시 추천될 수 있습니다.",
+        src:"재발주 승인 · 반려 정책 §3 반려 사유별 처리" }
+};
+
+/* ---------- 공통 ---------- */
+const STILL = /still/.test(location.search);   // ?still — 애니메이션 없이 최종 화면(캡처용)
+if(STILL) document.documentElement.classList.add("still");
+const $ = s => document.querySelector(s);
+const fmt = n => n==null ? "—" : Number(n).toLocaleString("ko-KR");
+const sleep = ms => new Promise(r => setTimeout(r, ms));
+let heroApproved = false;
+function toast(msg){ const t=$("#toast"); t.innerHTML=msg; t.classList.add("on"); clearTimeout(t._h); t._h=setTimeout(()=>t.classList.remove("on"),2600); }
+function stTag(s){ return `<span class="tag st-${s}">${{P:"대기",A:"승인",R:"반려"}[s]}</span>`; }
+
+const pages = ["home","collab","approval","forecast","lookup","live"];
+function go(name){
+  document.querySelectorAll(".page").forEach(p=>p.classList.toggle("on",p.id==="p-"+name));
+  document.querySelectorAll(".nav").forEach(n=>n.classList.toggle("on",n.dataset.go===name));
+  $("#drawer").classList.remove("on");
+  $("#main").scrollTop = 0;
+  cur = name;
+  try { history.replaceState(null, "", "#"+name); } catch(e) {}
+  render[name]();
+}
+document.querySelectorAll(".nav").forEach(n=>n.onclick=()=>go(n.dataset.go));
+document.addEventListener("keydown",e=>{
+  if(e.target.isContentEditable) return;
+  if(e.key>="1"&&e.key<="6") go(pages[+e.key-1]);
+  if(e.key==="p"||e.key==="P") $("#proto").classList.toggle("on");
+  if(e.key==="r"||e.key==="R"){ if(current()==="approval"||current()==="collab") heroApproved=false; go(current()); }
+  if(e.key==="Escape") $("#drawer").classList.remove("on");
+});
+let cur = (location.hash || "").slice(1);
+const current = () => (pages.includes(cur) ? cur : "home");
+
+function countUp(el, target, dec=0, dur=900){
+  if(STILL){ el.textContent = String(target).includes(",") ? target : parseFloat(target).toFixed(dec); return; }
+  const t0=performance.now(), clean=String(target).replace(/,/g,""), end=parseFloat(clean), comma=String(target).includes(",");
+  (function step(t){ const k=Math.min(1,(t-t0)/dur), v=end*(1-Math.pow(1-k,3));
+    el.textContent = comma ? Math.round(v).toLocaleString("ko-KR") : v.toFixed(dec);
+    if(k<1) requestAnimationFrame(step); })(t0);
+}
+
+/* ---------- SVG 차트 ---------- */
+function lineChart(el, {labels, series, h=380, markers=[], yMin, yMax, shadeFrom, bandLabel}){
+  const W=el.clientWidth||1100, H=h, L=56, R=18, T=18, B=36, iw=W-L-R, ih=H-T-B;
+  const all = series.flatMap(s=>s.data.filter(v=>v!=null));
+  const lo = yMin ?? Math.floor(Math.min(...all)*0.85/500)*500, hi = yMax ?? Math.ceil(Math.max(...all)*1.08/500)*500;
+  const x = i => L + (labels.length===1?0:i*iw/(labels.length-1)), y = v => T + ih - (v-lo)/(hi-lo)*ih;
+  let s = `<svg width="${W}" height="${H}" viewBox="0 0 ${W} ${H}">`;
+  for(let k=0;k<=4;k++){ const v=lo+(hi-lo)*k/4; s+=`<line x1="${L}" x2="${W-R}" y1="${y(v)}" y2="${y(v)}" stroke="rgba(255,255,255,.07)"/><text x="${L-10}" y="${y(v)+4}" fill="rgba(255,255,255,.5)" font-size="11.5" text-anchor="end">${fmt(Math.round(v))}</text>`; }
+  if(shadeFrom!=null){ const xs=x(shadeFrom)-iw/(labels.length-1)/2; s+=`<rect x="${xs}" y="${T}" width="${W-R-xs}" height="${ih}" fill="rgba(243,50,131,.06)"/><text x="${xs+8}" y="${T+16}" fill="var(--pink3)" font-size="12" font-weight="600">${bandLabel}</text>`; }
+  const step = Math.ceil(labels.length/12);
+  labels.forEach((l,i)=>{ if(i%step===0||i===labels.length-1) s+=`<text x="${x(i)}" y="${H-12}" fill="rgba(255,255,255,.5)" font-size="11.5" text-anchor="middle">${l.replace("-","/").replace(/^0/,"")}</text>`; });
+  markers.forEach(([d,name])=>{ const i=labels.indexOf(d); if(i<0) return; s+=`<line x1="${x(i)}" x2="${x(i)}" y1="${T}" y2="${T+ih}" stroke="rgba(255,173,215,.55)" stroke-dasharray="4 4"/><text x="${x(i)+6}" y="${T+ih-8}" fill="var(--pink3)" font-size="12" font-weight="600">${name}</text>`; });
+  series.forEach((se,si)=>{
+    let d="", started=false;
+    se.data.forEach((v,i)=>{ if(v==null){ started=false; return; } d += (started?"L":"M")+x(i).toFixed(1)+" "+y(v).toFixed(1)+" "; started=true; });
+    s+=`<path d="${d}" fill="none" stroke="${se.color}" stroke-width="${se.w||2.4}" ${se.dash?`stroke-dasharray="${se.dash}"`:""} stroke-linejoin="round" stroke-linecap="round" class="ln" style="--d:${si*0.18}s"/>`;
+    if(se.dots) se.data.forEach((v,i)=>{ if(v!=null) s+=`<circle cx="${x(i)}" cy="${y(v)}" r="2.6" fill="${se.color}"/>`; });
+  });
+  s += `</svg>`;
+  el.innerHTML = s;
+  if(STILL) return;
+  el.querySelectorAll(".ln").forEach(p=>{ if(p.getAttribute("stroke-dasharray")) { p.style.opacity=0; p.animate([{opacity:0},{opacity:1}],{duration:700,delay:600,fill:"forwards"}); return; }
+    const len=p.getTotalLength(); p.style.strokeDasharray=len; p.style.strokeDashoffset=len;
+    p.animate([{strokeDashoffset:len},{strokeDashoffset:0}],{duration:1300,delay:parseFloat(getComputedStyle(p).getPropertyValue("--d"))*1000,easing:"ease-out",fill:"forwards"}); });
+}
+function barsH(el, items, {max, color="linear-gradient(90deg,#FF80B4,rgba(243,50,131,.55))", unit=""}){
+  const m = max || Math.max(...items.map(i=>i[1]||0));
+  el.innerHTML = items.map(([k,v,extra])=>`<div style="display:flex;align-items:center;gap:12px;margin:10px 0">
+    <span style="width:74px;font-size:13px;color:var(--t2)">${k}</span>
+    <div style="flex:1;height:12px;border-radius:7px;background:rgba(255,255,255,.07);overflow:hidden">${v==null?"":`<div class="bf" style="height:100%;width:0;border-radius:7px;background:${color};transition:width .9s ease" data-w="${Math.min(100,v/m*100)}"></div>`}</div>
+    <span style="width:78px;text-align:right;font-size:13px;font-variant-numeric:tabular-nums">${v==null?'<span style="color:var(--t3);font-size:12px">산출 제외</span>':fmt(v)+unit}</span>${extra||""}</div>`).join("");
+  requestAnimationFrame(()=>requestAnimationFrame(()=>el.querySelectorAll(".bf").forEach(b=>b.style.width=b.dataset.w+"%")));
+}
+function barsV(el, items, h=300){
+  const W=el.clientWidth||500, H=h, L=20, B=34, T=24, m=Math.max(...items.map(i=>i[1])), bw=(W-L*2)/items.length;
+  let s=`<svg width="${W}" height="${H}"><defs><linearGradient id="gv" x1="0" y1="0" x2="0" y2="1"><stop offset="0" stop-color="#FF80B4"/><stop offset="1" stop-color="rgba(243,50,131,.35)"/></linearGradient></defs>`;
+  items.forEach(([k,v],i)=>{ const bh=(H-B-T)*v/m, x=L+i*bw+bw*.2; s+=`<rect class="vb" x="${x}" y="${H-B-bh}" width="${bw*.6}" height="${bh}" rx="6" fill="url(#gv)" style="transform-origin:${x}px ${H-B}px"/><text x="${x+bw*.3}" y="${H-B-bh-7}" fill="#fff" font-size="12" text-anchor="middle">${fmt(v)}</text><text x="${x+bw*.3}" y="${H-12}" fill="rgba(255,255,255,.55)" font-size="12" text-anchor="middle">${k}</text>`; });
+  el.innerHTML=s+"</svg>";
+  if(!STILL) el.querySelectorAll(".vb").forEach((r,i)=>r.animate([{transform:"scaleY(0)"},{transform:"scaleY(1)"}],{duration:700,delay:i*70,easing:"ease-out",fill:"backwards"}));
+}
+
+/* ---------- 화면별 렌더 ---------- */
+const render = {};
+
+render.home = () => {
+  const now=new Date(); $("#homeTime").textContent = `${now.getMonth()+1}/${now.getDate()} ${String(now.getHours()).padStart(2,"0")}:${String(now.getMinutes()).padStart(2,"0")}`;
+  $("#kpis").innerHTML = DATA.kpi.map(([l,v,u,sub,c],i)=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val"><span id="kv${i}">0</span><u>${u}</u></div><div class="sub ${c}">${sub}</div></div>`).join("");
+  DATA.kpi.forEach(([,v],i)=>countUp($("#kv"+i), v, String(v).includes(".")?1:0));
+  const d=new Date(2026,8,14); const labels=DATA.sales14.map((_,i)=>{const t=new Date(d);t.setDate(d.getDate()+i);return `${String(t.getMonth()+1).padStart(2,"0")}-${String(t.getDate()).padStart(2,"0")}`;});
+  lineChart($("#salesChart"),{labels,h:430,series:[{data:DATA.sales14,color:"#F33283",w:2.8,dots:true}]});
+  barsV($("#invChart"), DATA.inv, 430);
+};
+
+render.approval = () => {
+  const rows = DATA.rows.map(r=>r.slice());
+  if(heroApproved) rows[0][7]="A";
+  const pend=rows.filter(r=>r[7]==="P").length, appr=rows.filter(r=>r[7]==="A"&&r[8].startsWith("09-28")).length + (heroApproved?1:0);
+  $("#apSummary").innerHTML = [["대기중 발주추천",pend,"건"],["오늘 승인",heroApproved?1:0,"건"],["반려율","12.5","%"],["평균 처리시간","2.4","시간"]]
+    .map(([l,v,u],i)=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val"><span id="as${i}">${v}</span><u>${u}</u></div></div>`).join("");
+  $("#apRows").innerHTML = rows.map((r,i)=>`<tr data-i="${i}" style="cursor:pointer" class="${i===0?'hero':''}">
+    <td class="mono">${r[0]}</td><td>${r[1]}</td><td style="color:var(--t2)">${r[2]}</td><td>${r[3]}</td>
+    <td><div class="riskbar"><b style="width:26px">${r[4]}</b><div class="bar"><i style="width:${r[4]/150*100}%"></i></div></div></td>
+    <td class="num">${fmt(r[5])}</td><td class="num">${fmt(r[6])}</td><td class="st">${stTag(r[7])}</td><td style="color:var(--t2)">${r[8].replace("-","/")}</td></tr>`).join("");
+  document.querySelectorAll("#apRows tr").forEach(tr=>tr.onclick=()=>openDrawer(+tr.dataset.i));
+};
+$("#btnRefresh").onclick = async () => {
+  const b=$("#btnRefresh"); b.innerHTML='<span class="dots"><i></i><i></i><i></i></span>불러오는 중'; await sleep(900);
+  b.innerHTML='<svg viewBox="0 0 24 24"><path d="M20 11a8 8 0 1 0-2.3 5.7"/><path d="M20 5v6h-6"/></svg>새로고침';
+  const was=heroApproved; heroApproved=true; render.approval();
+  const tr=document.querySelector("#apRows tr.hero");
+  if(!was){ tr.classList.add("hl"); tr.querySelector(".st").innerHTML=stTag("A").replace('class="tag','class="tag badge-new'); toast(`✔ ${DATA.hero.sku} 승인 반영 — Teams 카드에서 승인됨`); }
+};
+function openDrawer(i){
+  const r=DATA.rows[i], st=(i===0&&heroApproved)?"A":r[7], dr=$("#drawer");
+  const avail=Math.round(r[5]*0.18), resv=Math.round(r[5]*0.04), safety=Math.round(r[5]*0.12), rop=Math.round(r[5]*0.32);
+  dr.innerHTML = `<div style="display:flex;justify-content:space-between;align-items:center"><div class="mono" style="color:var(--t2)">${r[0]}</div><span style="cursor:pointer;color:var(--t3)" onclick="document.getElementById('drawer').classList.remove('on')">✕</span></div>
+    <h2 style="margin:6px 0 4px;font-size:21px">${r[1]}</h2><div style="color:var(--t2);font-size:13px">${r[2]} · ${r[3]} · ${stTag(st)}</div>
+    <div class="grid g3" style="margin-top:20px;gap:10px">${[["위험도",r[4]],["예측수요(52일)",fmt(r[5])],["추천수량",fmt(r[6])]].map(([l,v])=>`<div class="card" style="padding:14px"><div style="font-size:12px;color:var(--t2)">${l}</div><div style="font-size:22px;font-weight:700;margin-top:6px">${v}</div></div>`).join("")}</div>
+    <div class="card" style="margin-top:14px"><h3>위험도 근거</h3><div style="font-size:13px;color:var(--t2);line-height:1.8">재고소진임박도(HUB 재고 ÷ 예측수요) × 인기도 가중치(${r[3]})</div></div>
+    <div class="card" style="margin-top:14px"><h3>재고 현황 (HUB)</h3>
+      <div style="display:flex;height:16px;border-radius:8px;overflow:hidden;background:rgba(255,255,255,.07)"><div style="width:${avail/rop*60}%;background:#FF80B4"></div><div style="width:${resv/rop*60}%;background:rgba(243,50,131,.45)"></div></div>
+      <div style="display:flex;gap:14px;margin-top:10px;font-size:12px;color:var(--t2)"><span>가용 ${fmt(avail)}</span><span>예약 ${fmt(resv)}</span><span>안전재고 ${fmt(safety)}</span><span>재주문점 ${fmt(rop)}</span></div></div>
+    ${st==="P"?`<div style="display:flex;gap:10px;margin-top:20px"><button class="btn pk" style="flex:1;justify-content:center" onclick="approveFromDrawer(${i})">승인</button><button class="btn" style="flex:1;justify-content:center">반려</button></div>`:""}`;
+  dr.classList.add("on");
+}
+window.approveFromDrawer = i => { if(i===0) heroApproved=true; $("#drawer").classList.remove("on"); render.approval(); toast("✔ 승인 처리됨"); };
+
+render.collab = () => {
+  const posts = [];
+  if(heroApproved) posts.push({t:"A", sku:DATA.hero.sku, style:DATA.hero.style, tags:["재발주 승인"], to:"생산 · SCM", msg:`[재발주 승인] ${DATA.hero.style}(${DATA.hero.sku}) 추천수량 ${fmt(DATA.hero.qty)}장 발주가 승인됐습니다. 입고 일정을 확인해 주세요.`, time:"방금", fresh:true});
+  posts.push({t:"R", sku:"NQ-TOP-001-3XL-NVY", style:"스퀘어라인 기본티", tags:["#체형스펙수정"], to:"테크니컬 디자인", msg:"[재발주 반려] 스퀘어라인 기본티(NQ-TOP-001-3XL-NVY) 발주 추천이 반려됐습니다. 사유: #체형스펙수정 — 3XL 어깨 · 총장 패턴 재검토가 필요합니다.", time:"9/27 17:40"});
+  posts.push({t:"A", sku:"NQ-PNT-001-L-BLK", style:"5-Length 슬랙스", tags:["재발주 승인"], to:"생산 · SCM", msg:"[재발주 승인] 5-Length 슬랙스(NQ-PNT-001-L-BLK) 추천수량 1,000장 발주가 승인됐습니다.", time:"9/27 10:05"});
+  posts.push({t:"A", sku:"NQ-OUT-002-L-BEG", style:"롱 트렌치코트", tags:["재발주 승인"], to:"생산 · SCM", msg:"[재발주 승인] 롱 트렌치코트(NQ-OUT-002-L-BEG) 추천수량 400장 발주가 승인됐습니다.", time:"9/27 10:05"});
+  $("#posts").innerHTML = posts.map(p=>`<div class="card ${p.fresh?'badge-new':''}" style="display:flex;gap:18px;align-items:center;${p.fresh?'border-color:rgba(243,50,131,.5)':''}">
+     <div style="width:46px;height:46px;border-radius:13px;flex-shrink:0;display:flex;align-items:center;justify-content:center;font-size:20px;background:${p.t==="A"?"rgba(52,211,153,.14)":"rgba(251,113,133,.14)"}">${p.t==="A"?"✔":"↩"}</div>
+     <div style="flex:1;min-width:0"><div style="display:flex;gap:8px;align-items:center;flex-wrap:wrap">${stTag(p.t)}<b>${p.style}</b><span class="mono" style="color:var(--t2)">${p.sku}</span>${p.tags.map(t=>`<span class="chip" style="padding:3px 10px;font-size:11.5px;cursor:default">${t}</span>`).join("")}${p.fresh?'<span class="tag" style="background:var(--pink);color:#fff">NEW</span>':''}</div>
+       <div style="font-size:13.5px;color:var(--t2);margin-top:8px;line-height:1.6;white-space:normal">${p.msg}</div>
+       <div style="font-size:12px;color:var(--t3);margin-top:6px">담당: ${p.to} · ${p.time}</div></div>
+     <button class="btn" onclick="toast('Teams 새 창에서 담당자 메시지가 열립니다')">Teams에서 보기 ↗</button></div>`).join("");
+};
+
+/* 예측대조 */
+let fcRange="val", fcCat=null;
+document.querySelectorAll("#range span").forEach(s=>s.onclick=()=>{ fcRange=s.dataset.r; fcCat=null; render.forecast(); });
+render.forecast = () => {
+  document.querySelectorAll("#range span").forEach(s=>s.classList.toggle("on",s.dataset.r===fcRange));
+  $("#retrain").style.display = fcRange==="val" ? "none" : "inline";
+  const period = {val:"8/21 ~ 9/20", ops:"9/21 ~ 9/27", all:"8/21 ~ 9/27"}[fcRange];
+  $("#fcCards").innerHTML = `
+    <div class="card kpi"><div class="lbl">${fcRange==="val"?"검증 기간":"표시 기간"}</div><div class="val" style="font-size:27px">${period}</div><div class="sub">${fcRange==="val"?"학습 cutoff 8/20 · 정답지는 학습에 사용 안 함":"9/21부터 운영 데이터 · 매일 재학습"}</div></div>
+    <div class="card kpi" style="border-color:rgba(243,50,131,.4)"><div class="lbl">평균 오차율 (MAPE · 주 × 전체)</div><div class="val"><span id="mapeV">0</span><u>%</u></div><div class="sub">학습 모델 M2+ · 검증 구간 기준</div></div>
+    <div class="card kpi"><div class="lbl">고정 공식 대비 개선</div><div class="val">${DATA.mape.fixed}<u>%</u> → ${DATA.mape.m2}<u>%</u></div><div class="sub up">오차 약 60% 감소</div></div>`;
+  countUp($("#mapeV"), DATA.mape.m2, 1);
+  let pts, fut=[];
+  if(fcRange==="val") pts=DATA.val; else if(fcRange==="ops"){ pts=DATA.ops; fut=DATA.future; } else { pts=DATA.val.concat(DATA.ops); fut=DATA.future; }
+  const labels = pts.map(p=>p[0]).concat(fut.map(f=>f[0]));
+  const n=pts.length, pad=a=>a.concat(Array(fut.length).fill(null));
+  const futLine = fut.length ? Array(n-1).fill(null).concat([pts[n-1][2]], fut.map(f=>f[1])) : [];
+  const series=[
+    {data:pad(pts.map(p=>p[3])).map((v,i)=>i<labels.length?(v??4924):v), color:"rgba(255,255,255,.35)", w:1.8},
+    {data:pad(pts.map(p=>p[2])), color:"#F33283", w:2.8},
+    {data:pad(pts.map(p=>p[1])), color:"#ffffff", w:2.4, dots:fcRange!=="all"}
+  ];
+  if(fut.length) series.push({data:futLine, color:"#F33283", w:2.4, dash:"6 6"});
+  $("#chartTitle").textContent = fcRange==="val" ? "일별 판매량 — 실제 vs 예측 (검증 구간)" : "일별 판매량 — 실제 vs 예측 (운영 구간 · 점선은 앞으로 7일 예측)";
+  lineChart($("#fcChart"),{labels,series,h:380,markers:fcRange==="ops"?[]:DATA.markers,yMin:2000,yMax:7000,
+    shadeFrom: fcRange==="all" ? DATA.val.length : (fcRange==="ops"?0:null), bandLabel:"운영 구간"});
+  // 카테고리
+  const cats = fcRange==="val" ? DATA.catVal.map(c=>c[0]) : DATA.catOps.map(c=>c[0]);
+  $("#catChips").innerHTML = `<span class="chip ${fcCat?"":"on"}" data-c="">전체</span>` + cats.map(c=>`<span class="chip ${fcCat===c?"on":""}" data-c="${c}">${c}</span>`).join("");
+  document.querySelectorAll("#catChips .chip").forEach(ch=>ch.onclick=()=>{ fcCat=ch.dataset.c||null; renderCat(); });
+  renderCat();
+};
+function renderCat(){
+  document.querySelectorAll("#catChips .chip").forEach(ch=>ch.classList.toggle("on",(ch.dataset.c||null)===fcCat));
+  const items = fcRange==="val" ? DATA.catVal.map(([c,e])=>[c,e]) : DATA.catOps.map(([c,a,p,e])=>[c,e]);
+  barsH($("#catBars"), items.map(([c,e])=>[c,e,""]).map(it=> fcCat && it[0]!==fcCat ? [it[0],it[1],""] : it), {max:130, unit:"%",
+    color: "linear-gradient(90deg,#FF80B4,rgba(243,50,131,.55))"});
+  if(fcCat) document.querySelectorAll("#catBars > div").forEach(d=>d.style.opacity = d.textContent.trim().startsWith(fcCat) ? 1 : .3);
+  let skus = fcRange==="val" ? DATA.skuVal : DATA.skuOps;
+  if(fcCat) skus = skus.filter(s=>s[0].includes("-"+fcCat+"-") || (s[0]==="—" && fcCat==="OUT"));
+  $("#skuNote").textContent = fcRange==="val" ? "검증 구간 합계" : "9/21 ~ 9/27 합계";
+  $("#skuRows").innerHTML = skus.map(s=>`<tr class="${s[0]===DATA.hero.sku?'hl':''}"><td class="mono">${s[0]}</td><td>${s[1]}</td><td class="num">${fmt(s[2])}</td><td class="num">${fmt(s[3])}</td><td class="num">${s[4]}%</td></tr>`).join("")
+    || `<tr><td colspan="5" style="color:var(--t3)">이 카테고리의 표시 대상 SKU가 없습니다</td></tr>`;
+}
+
+/* 스마트 재고조회 */
+let busy=false;
+render.lookup = () => {
+  busy=false;
+  $("#qChips").innerHTML = Object.entries(DATA.chips).map(([id,c])=>`<span class="chip" data-id="${id}">${c.q}</span>`).join("");
+  document.querySelectorAll("#qChips .chip").forEach(ch=>ch.onclick=()=>{ document.querySelectorAll("#qChips .chip").forEach(x=>x.classList.remove("on")); ch.classList.add("on"); showResult(DATA.chips[ch.dataset.id]); });
+  const nl=$("#nlInput"); nl.className="input ph"; nl.textContent="숫자로 답할 수 있는 질문을 입력하세요 (예: 이번 주 TOP 카테고리 판매 추이)";
+  const pi=$("#polInput"); pi.className="input ph"; pi.textContent="정책 문서에 대해 질문하세요…";
+  $("#qResult").innerHTML=`<div style="color:var(--t3);font-size:13px;padding:24px 0">칩을 누르거나 질문을 입력하면 결과가 여기에 표시됩니다.</div>`;
+  $("#chat").innerHTML=`<div style="font-size:12.5px;color:var(--t3)">재고 · 발주 정책 문서 5종을 근거로 답합니다. 문서에 없는 내용은 없다고 답합니다.</div>`;
+};
+async function typeInto(el, text){ el.className="input caret"; el.textContent=""; for(const ch of text){ el.textContent+=ch; await sleep(55); } }
+async function showResult(r, isNl){
+  if(busy) return; busy=true;
+  const box=$("#qResult");
+  box.innerHTML=`<div class="loading"><span class="dots"><i></i><i></i><i></i></span>검증된 쿼리로 조회 중…</div>`;
+  await sleep(1100);
+  const barCol = r.bar ?? 1;
+  const nums = r.rows.map(x=>typeof x[barCol]==="number"?x[barCol]:parseFloat(x[barCol]));
+  box.innerHTML = `<div class="fadein">
+    <div style="display:flex;align-items:center;gap:8px;margin:12px 0 10px"><b style="font-size:14.5px">${r.q}</b>
+      <span class="tag" style="background:rgba(52,211,153,.14);color:var(--ok)">✔ 결과 숫자로 검증된 요약</span></div>
+    <div style="font-size:14px;color:var(--t2);line-height:1.75;margin-bottom:12px;padding:12px 14px;border-radius:12px;background:rgba(243,50,131,.07);border:1px solid rgba(243,50,131,.2)" id="sumTxt"></div>
+    <div class="grid" style="grid-template-columns:1.1fr 1fr;align-items:start">
+      <table><thead><tr>${r.cols.map((c,i)=>`<th class="${i>0?'num':''}">${c}</th>`).join("")}</tr></thead>
+      <tbody>${r.rows.map(x=>`<tr>${x.map((v,i)=>`<td class="${i>0?'num':''} ${i===0&&String(v).startsWith("NQ-")?'mono':''}">${typeof v==="number"?fmt(v):v}</td>`).join("")}</tr>`).join("")}</tbody></table>
+      <div id="resChart"></div></div>
+    <div style="display:flex;justify-content:flex-end;margin-top:10px"><button class="btn"><svg viewBox="0 0 24 24"><path d="M12 4v12"/><path d="M6 12l6 6 6-6"/><path d="M4 20h16"/></svg>CSV 다운로드</button></div></div>`;
+  if(isNl) lineChart($("#resChart"),{labels:r.rows.map(x=>x[0]),h:230,series:[{data:nums,color:"#F33283",w:2.8,dots:true}]});
+  else barsH($("#resChart"), r.rows.map((x,i)=>[String(x[0]).replace(/^NQ-/,"").slice(0,12), nums[i]]), {});
+  await sleep(250);
+  const st=$("#sumTxt"); for(const ch of r.sum){ st.textContent+=ch; await sleep(18); }
+  busy=false;
+}
+$("#nlInput").onclick = async () => { if(busy) return; await typeInto($("#nlInput"), DATA.nl.q); };
+$("#nlSend").onclick = async () => { if(!$("#nlInput").textContent.startsWith(DATA.nl.q.slice(0,4))) await typeInto($("#nlInput"), DATA.nl.q);
+  $("#nlInput").className="input"; document.querySelectorAll("#qChips .chip").forEach(x=>x.classList.remove("on")); showResult(DATA.nl, true); };
+$("#polInput").onclick = async () => { await typeInto($("#polInput"), DATA.policy.q); };
+$("#polSend").onclick = async () => {
+  const pi=$("#polInput"); if(!pi.textContent.startsWith(DATA.policy.q.slice(0,4))) await typeInto(pi, DATA.policy.q);
+  const chat=$("#chat");
+  chat.insertAdjacentHTML("beforeend",`<div class="fadein" style="align-self:flex-end;max-width:85%;padding:11px 15px;border-radius:14px 14px 4px 14px;font-size:13.5px;background:linear-gradient(135deg,var(--pink),#c81158)">${DATA.policy.q}</div>`);
+  pi.className="input ph"; pi.textContent="정책 문서에 대해 질문하세요…";
+  chat.insertAdjacentHTML("beforeend",`<div id="polWait" class="loading" style="padding:4px 0"><span class="dots"><i></i><i></i><i></i></span>정책 문서 검색 중…</div>`);
+  await sleep(1400); $("#polWait").remove();
+  chat.insertAdjacentHTML("beforeend",`<div class="fadein" style="align-self:flex-start;max-width:92%;padding:13px 15px;border-radius:14px 14px 14px 4px;font-size:13.5px;line-height:1.75;color:var(--t2);background:rgba(255,255,255,.06);border:1px solid var(--card-line)">${DATA.policy.a}
+    <div style="margin-top:10px;padding-top:8px;border-top:1px solid var(--card-line);font-size:12px">출처 · <a style="color:var(--pink3);text-decoration:underline;cursor:pointer">${DATA.policy.src} ↗</a></div></div>`);
+};
+
+/* 실시간 생성 모듈 */
+const EV = [["order","주문",true],["return","반품",true],["defect","불량",true],["inbound","입고",true]];
+let liveTimer=null, liveCnt={}, liveTick=2, liveClockTimer=null;
+render.live = () => {
+  clearInterval(liveTimer); liveTimer=null; clearInterval(liveClockTimer);
+  EV.forEach(e=>liveCnt[e[0]]=0);
+  $("#evTypes").innerHTML = EV.map(([k,l,on])=>`<div style="display:flex;align-items:center;gap:10px;font-size:14px"><span class="switch ${on?'on':''}" data-k="${k}"></span>${l}</div>`).join("");
+  document.querySelectorAll("#evTypes .switch").forEach(s=>s.onclick=()=>s.classList.toggle("on"));
+  document.querySelectorAll("#tick span").forEach(s=>{ s.classList.toggle("on",+s.dataset.t===liveTick); s.onclick=()=>{ liveTick=+s.dataset.t; document.querySelectorAll("#tick span").forEach(x=>x.classList.toggle("on",x===s)); }; });
+  drawCounters(); $("#liveLog").innerHTML=`<div style="color:var(--t3)">대기 중 — 시작을 누르면 이벤트가 생성됩니다</div>`;
+  $("#liveState").className="tag st-P"; $("#liveState").textContent="대기"; $("#liveClock").textContent="";
+};
+function drawCounters(){ $("#liveCounters").innerHTML = EV.map(([k,l])=>`<div class="card kpi"><div class="lbl">${l}</div><div class="val">${fmt(liveCnt[k])}<u>건</u></div></div>`).join(""); }
+const SKUS=["NQ-TOP-001-M-BLK","NQ-PNT-001-M-KHK","NQ-TOP-001-L-WHT","NQ-OUT-002-L-BEG","NQ-CLR-WRM-001-L-IVR","NQ-PNT-001-L-BLK","NQ-TOP-001-S-NVY","NQ-DRS-001-M-BLK"];
+const CH=["ZIGZAG","OFFLINE","WHOLESALE"], RS=["R01 사이즈","R02 변심","R03 색상","R04 품질"];
+function liveEvent(){
+  const on=[...document.querySelectorAll("#evTypes .switch.on")].map(s=>s.dataset.k); if(!on.length) return;
+  const w={order:6,return:2,defect:1,inbound:1}, pool=on.flatMap(k=>Array(w[k]).fill(k)), k=pool[Math.floor(Math.random()*pool.length)];
+  const sku=SKUS[Math.floor(Math.random()*SKUS.length)], t=new Date(), ts=t.toTimeString().slice(0,8), q=1+Math.floor(Math.random()*3);
+  const txt = {order:`<span style="color:var(--pink2)">ORDER  </span> ORD-${t.getTime().toString().slice(-7)}  ${sku}  x${q}  ${CH[Math.floor(Math.random()*3)]}`,
+    return:`<span style="color:var(--pending)">RETURN </span> ${sku}  x1  ${RS[Math.floor(Math.random()*4)]}`,
+    defect:`<span style="color:var(--no)">DEFECT </span> ${sku}  x1  검수 불량 → 격리 재고`,
+    inbound:`<span style="color:var(--ok)">INBOUND</span> ${sku}  +${100+Math.floor(Math.random()*200)}  HUB 입고`}[k];
+  liveCnt[k]++; drawCounters();
+  const log=$("#liveLog"); log.insertAdjacentHTML("afterbegin",`<div><span style="color:var(--t3)">${ts}</span>  ${txt}  <span style="color:var(--t3)">→ INSERT ok</span></div>`);
+  while(log.children.length>16) log.lastChild.remove();
+}
+$("#liveStart").onclick = () => {
+  if(liveTimer) return; if($("#liveLog").textContent.startsWith("대기")) $("#liveLog").innerHTML="";
+  $("#liveState").className="tag st-A"; $("#liveState").textContent="실행 중";
+  const burst = () => { const n=1+Math.floor(Math.random()*3); for(let i=0;i<n;i++) setTimeout(liveEvent, i*260); };
+  burst(); liveTimer=setInterval(burst, liveTick*1000);
+  const t0=Date.now(); liveClockTimer=setInterval(()=>$("#liveClock").textContent=`경과 ${Math.floor((Date.now()-t0)/1000)}초 · ${liveTick}초 주기`,250);
+};
+$("#liveStop").onclick = () => { clearInterval(liveTimer); liveTimer=null; clearInterval(liveClockTimer);
+  $("#liveState").className="tag st-R"; $("#liveState").textContent="정지"; };
+
+let rzT; window.addEventListener("resize",()=>{ clearTimeout(rzT); rzT=setTimeout(()=>{ if(["home","forecast"].includes(current())) render[current()](); },250); });
+go(current());
+</script>
+</body>
+</html>
