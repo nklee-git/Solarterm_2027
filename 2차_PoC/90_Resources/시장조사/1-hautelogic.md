@@ -2,6 +2,7 @@
 type: 참고
 status: 확정
 owner: 나경
+phase: 2차
 updated: 2026-09-24
 related: ["[[2-k3-fashion]]"]
 ---
