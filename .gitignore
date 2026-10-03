@@ -1,39 +1,69 @@
-# Obsidian 로컬 설정 (개인 UI 상태, 공유 불필요)
-.obsidian/workspace.json
-.obsidian/workspace-mobile.json
-
-# Office 임시 잠금 파일
-~$*
-
-# OS / 캐시
+# Obsidian 로컬 설정 · OS · 캐시 (공통)
+*.pyc
 .DS_Store
 Thumbs.db
+~$*
+
+# ===== 2차_PoC (경로 기반) =====
+# Obsidian 로컬 설정 (개인 UI 상태, 공유 불필요)
+2차_PoC/.obsidian/workspace.json
+2차_PoC/.obsidian/workspace-mobile.json
+
+# Office 임시 잠금 파일
+
+# OS / 캐시
 __pycache__/
-*.pyc
 
 # 아키텍처 다이어그램용 아이콘 원본(Microsoft 공식 팩 전체, 714개) — 로컬 참고용만, 저장소 비대화 방지
-20-architecture/icons/
+2차_PoC/20-architecture/icons/
 
 # 볼트 외부 보관 원칙 자료 (멘토링 발표자료·외부 공유 문서·100MB 초과 PPT)
-00-wbs/05-mentoring/*.pdf
-00-wbs/05-mentoring/*.pptx
-10-planning/11-docs/SCM_프로젝트_*.docx
-80-presentation/ppt-reference/Azure  기반.pptx
+2차_PoC/00-wbs/05-mentoring/*.pdf
+2차_PoC/00-wbs/05-mentoring/*.pptx
+2차_PoC/10-planning/11-docs/SCM_프로젝트_*.docx
+2차_PoC/80-presentation/ppt-reference/Azure  기반.pptx
 
 # 새 폴더 구조 (2026-09-23 재편) — 멘토링 발표자료 등 외부 보관 원칙 자료
-10_Project_Management/16_멘토링/*.pdf
-10_Project_Management/16_멘토링/*.pptx
-INBOX/10-planning/11-docs/SCM_프로젝트_*.docx
-INBOX/80-presentation/ppt-reference/Azure  기반.pptx
-INBOX/20-architecture/icons/
+2차_PoC/10_Project_Management/16_멘토링/*.pdf
+2차_PoC/10_Project_Management/16_멘토링/*.pptx
+2차_PoC/INBOX/10-planning/11-docs/SCM_프로젝트_*.docx
+2차_PoC/INBOX/80-presentation/ppt-reference/Azure  기반.pptx
+2차_PoC/INBOX/20-architecture/icons/
 
 # 2026-09-24 60번 재편 — 100MB 초과 PPT 새 경로
-60_Deliverables/61_발표/_자료/ppt-reference/Azure  기반.pptx
+2차_PoC/60_Deliverables/61_발표/_자료/ppt-reference/Azure  기반.pptx
 
 # 2026-09-24 INBOX 정리 — 90_Resources 새 경로
 # 아이콘 원본 팩(Microsoft·Azure 공식 아이콘 + 슬라이드에서 뽑은 로고 nqnq-assets) — 로컬 참고용
-90_Resources/아이콘/icons/
+2차_PoC/90_Resources/아이콘/icons/
 # 외부 공유 문서
-90_Resources/_외부자료/
+2차_PoC/90_Resources/_외부자료/
 # 비용 원본 엑셀(Azure 리소스 이름 포함) — md 이관본은 12_예산관리/비용정리-예산배분-0921.md
-90_Resources/_아카이브/엑셀_0924/비용정리-예산배분_0921.xlsx
+2차_PoC/90_Resources/_아카이브/엑셀_0924/비용정리-예산배분_0921.xlsx
+
+
+# ===== 3차_Pilot (경로 기반) =====
+# Obsidian 로컬 설정 (개인 UI 상태, 공유 불필요)
+3차_Pilot/.obsidian/workspace.json
+3차_Pilot/.obsidian/workspace-mobile.json
+
+# Office 임시 잠금 파일
+
+# OS / 캐시
+__pycache__/
+
+# 외부 보관 원칙 자료 (README 2-4) — 멘토링 발표자료 · 외부 공유 문서
+3차_Pilot/10_Project_Management/16_멘토링/*.pdf
+3차_Pilot/10_Project_Management/16_멘토링/*.pptx
+3차_Pilot/90_Resources/_외부자료/
+
+# 공개 데이터 분석 — 수집 원본 · 재생성 가능한 결과 (폴더를 옮겨도 적용되도록 이름으로 지정)
+**/24절기_공개데이터분석_3/data/
+**/24절기_공개데이터분석_3/out/
+
+# 랭킹 화면 녹화 원본 (대용량 · 외부 화면) — 읽어낸 상품 목록 CSV만 남긴다
+**/여성의류랭킹_*/*.mp4
+
+# 2026-10-01 — 아우터 랭킹 녹화도 제외(대용량 · 외부 화면), API 키 파일은 위치와 상관없이 제외
+**/*랭킹_*/*.mp4
+**/naver_key.txt
