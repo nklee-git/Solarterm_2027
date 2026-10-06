@@ -1,0 +1,83 @@
+flowchart LR
+  classDef src fill:#F1EFE8,stroke:#888780,color:#2C2C2A
+  classDef fab fill:#E6F1FB,stroke:#185FA5,color:#042C53
+  classDef ai fill:#E1F5EE,stroke:#0F6E56,color:#04342C
+  classDef app fill:#EEEDFE,stroke:#534AB7,color:#26215C
+  classDef mon fill:#FCEBEB,stroke:#A32D2D,color:#501313
+  classDef opt stroke-dasharray:5 4
+
+  subgraph S["① 원천 · Azure VM"]
+    GENV["생성기 v6<br/>마스터 · 입력 공급"]
+    GEN["월드 시뮬레이터<br/>매일 step (가상 세계)"]
+    ERP["가상 ERP<br/>재고 · 구매 · 마스터"]
+    POS["가상 POS<br/>판매 · 반품"]
+    EXT["행사 일정<br/>SharePoint"]
+    PUB["공개 데이터 (검증용)<br/>네이버 · 기상청 · 랭킹"]
+  end
+
+  subgraph F["② Fabric Lakehouse"]
+    DF["Data Factory<br/>수집"]
+    BR[("Bronze<br/>원본")]
+    SI[("Silver<br/>정제")]
+    GO[("Gold<br/>준비도 · 경고")]
+    ES["Eventstream · Activator<br/>실시간 감지 (선택)"]
+    MON(("파이프라인<br/>모니터링"))
+  end
+
+  subgraph A["③ 판단 · AI"]
+    CORE["판단 코어<br/>준비도 · 경고 · 대안"]
+    ML["수요예측 · 소진 (선택)"]
+    LLM["Foundry LLM<br/>근거 문장"]
+    SIM["시뮬레이터 A/B<br/>검증 전용"]
+  end
+
+  subgraph B["④ 승인 · 실행"]
+    DV["Dataverse<br/>결정 레코드"]
+    PA["Power Automate"]
+    TM["Teams 승인 카드<br/>본사 재고 담당"]
+    APP["협업허브 앱<br/>매장 담당"]
+    BI["Power BI<br/>준비도 보드 · 성과판"]
+  end
+
+  ALERT["Teams 알림 채널"]
+
+  GENV -->|"시작 전"| ERP
+  GEN -->|"기록"| ERP & POS
+  ERP -->|"지시 읽기"| GEN
+  ERP & POS -->|"02:00"| DF
+  EXT --> DF
+  PUB -.->|"곡선 근거 · 예측 검증"| ML
+  PUB -.-> SIM
+  DF --> BR
+  BR -->|"성공 시"| SI
+  SI -->|"성공 시"| GO
+
+  POS -.->|"주문"| ES
+  ES -.->|"급등 · 지연"| CORE
+
+  GO --> CORE
+  SI -.-> ML
+  ML -.-> CORE
+  SIM -.->|"코어 호출"| CORE
+  CORE <--> LLM
+  GO --> BI
+
+  CORE -->|"경고 · 대안"| DV
+  DV --> PA
+  PA -->|"월 09:00 카드"| TM
+  TM -->|"승인"| PA
+  PA -->|"지시 · 알림"| APP
+  PA ==>|"승인된 지시만 되쓰기"| ERP
+  APP ==>|"입고 확인 · 재고 갱신 (쓰는 주체 미정)"| ERP
+
+  BR -.->|"실패: 3회 재시도"| MON
+  SI & GO -.->|"실패: 즉시 중지"| MON
+  LLM -.->|"통신 실패"| MON
+  MON ==>|"치명 · 경고"| ALERT
+
+  class GENV,GEN,ERP,POS,EXT,PUB src
+  class DF,BR,SI,GO,ES fab
+  class CORE,ML,LLM,SIM ai
+  class DV,PA,TM,APP,BI app
+  class MON,ALERT mon
+  class ES,ML opt
