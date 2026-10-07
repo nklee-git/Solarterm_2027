@@ -26,3 +26,6 @@ __pycache__/
 
 # API 키 파일은 위치와 상관없이 제외
 **/naver_key.txt
+
+# 외부 보관 원칙 — 팀 공유 · 킥오프 발표 파일(설문 · 인터뷰 요지 포함, 공개 점검 전까지 커밋 제외)
+20_Requirements_Business/21_요구사항_기획/*.pptx

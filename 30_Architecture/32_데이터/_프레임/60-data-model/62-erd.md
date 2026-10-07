@@ -141,6 +141,7 @@ erDiagram
 - v1.5: `PRODUCT`에 `popularity_tier`(HERO/STEADY/NICHE) 필드 추가 — SKU 수 부족 문제 해결 위해 디자인 라인업 확장하며 롱테일 판매 가중치 도입
 - v1.6 (2026-09-11): 엔터티 구조 변경 없음 — [[61-entity-dictionary]]에 엔터티별 데이터 품질 체크리스트 추가(팀원 제안 데이터 딕셔너리 템플릿 참고, 데이터 생성 일관성 확보 목적)
 - v1.7 (2026-09-11, generate_v5.py): `INVENTORY`에 `location_id` 추가해 `(sku_code, location_id)` 복합키로 변경(HUB 중앙창고 + 매장별 재고를 분리 추적), `INVENTORY_LEDGER`에도 `location_id` 추가하고 `movement_type='이관'`을 HUB↔매장 이동 기록에 실사용 — 매장 오픈 시 사전비축/상설쇼룸 정기보충/팝업 폐점 시 잔여재고 반납을 전부 `이관` 레저로 남김. `SKU ||--|| INVENTORY`(1:1)도 `SKU ||--o{ INVENTORY`(1:다)로 카디널리티 수정. 계기: 기존 단일 전역재고 모델에서 같은 날 동시에 열린 매장이 여러 곳이면 코드가 그중 하나만 선택하고 나머지는 판매실적이 영원히 0이 되는 버그 발견(매장별 재고 분리로 자연 해소).
+- v2.0 초안 (2026-10-07): v6 변경(컬럼 제거 · 추가, `STORE_REQUEST` · `TRANSFER_ORDER` · `SEASON_PLAN`, 제약)은 [[32.4-데이터모델]] 9 · 10절에 기록 — 이 문서의 ERD와 필드 목록은 v1.8 기준으로 유지
 - v1.8 (2026-09-14): 한글 발표용 ERD([[32.4-데이터모델]] 참고) 작업 중 멘토 코멘트로 "매장→재고 관계가 이어져 보이지 않는다"는 지적이 나와 `models.py`를 재대조한 결과, **관계는 원래부터 정상**(`Inventory.location_id`/`InventoryLedger.location_id` 모두 `ForeignKey("store.store_id")`로 이미 선언돼 있었음)이었으나 **이 다이어그램에 `STORE ||--o{ INVENTORY`·`STORE ||--o{ INVENTORY_LEDGER` 관계선 자체가 누락**돼 있던 게 원인으로 확인돼 추가. 같은 대조 중 `PO_ITEM`·`ORDER_ITEM`도 `models.py`엔 surrogate `int id PK`가 있는데 이 ERD 필드 목록엔 빠져있어 같이 추가(코드와 다이어그램 드리프트 보정, 스키마 자체 변경 아님).
 
 세부 필드 정의는 [[61-entity-dictionary]] 참고.
