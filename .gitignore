@@ -29,3 +29,31 @@ __pycache__/
 
 # 외부 보관 원칙 — 팀 공유 · 킥오프 발표 파일(설문 · 인터뷰 요지 포함, 공개 점검 전까지 커밋 제외)
 20_Requirements_Business/21_요구사항_기획/*.pptx
+
+# 외부 공유용 pdf 내보내기본 (md/pptx에서 다시 만들 수 있음) — 가이드북 · 팀원 모집 소개자료
+90_Resources/가이드/Solar-Term-가이드북-A4.pdf
+10_Project_Management/*/11_WBS_일정/*.pdf
+
+# 종합 설계안 원본 pdf (pptx는 위에서 제외) — 외부 공유용 내보내기본
+20_Requirements_Business/21_요구사항_기획/*.pdf
+
+# 아이콘 원본 zip (Microsoft 공식 팩 등) — 로컬 참고용만
+90_Resources/아이콘/*.zip
+
+# 외부 공개 데이터셋(olist) 원본 csv — 재다운로드 가능, 용량 큼
+**/olist_*_dataset.csv
+
+# 설문 응답 원본(개인 응답 포함) — 요약만 문서에 남긴다
+90_Resources/시장조사/_원자료/설문응답/
+
+# 외부 데이터셋(kaggle 등) · 노트북 사본 — 재다운로드 가능
+40_Development/42_AI_ML/_자료/외부데이터셋/
+
+# 외부 아이콘 이미지(무료 아이콘 사이트 출처, 이용 조건 별도) — 로컬 참고용만
+90_Resources/아이콘/기타/
+
+# 외부 사이트 화면 캡처 · 디자인 참고 이미지 — 로컬 참고용만
+60_Deliverables/61_발표/_자료/ppt-reference/디자인참고/
+
+# 가이드북 pdf 구버전(15MB) — 외부 공유용 내보내기본
+90_Resources/가이드/가이드북.pdf
