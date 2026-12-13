@@ -24,8 +24,12 @@ __pycache__/
 # 랭킹 화면 녹화 원본 (대용량 · 외부 화면) — 읽어낸 상품 목록 CSV만 남긴다
 **/*랭킹_*/*.mp4
 
+# 랭킹 장기수집 — 캡처 · 읽기 원본은 로컬 전용(월별 집계 CSV만 커밋, 폴더를 옮겨도 적용되도록 이름으로 지정)
+**/랭킹장기수집/raw/
+
 # API 키 파일은 위치와 상관없이 제외
 **/naver_key.txt
+**/naver_search_key.txt
 
 # 외부 보관 원칙 — 팀 공유 · 킥오프 발표 파일(설문 · 인터뷰 요지 포함, 공개 점검 전까지 커밋 제외)
 20_Requirements_Business/21_요구사항_기획/*.pptx
@@ -57,3 +61,8 @@ __pycache__/
 
 # 가이드북 pdf 구버전(15MB) — 외부 공유용 내보내기본
 90_Resources/가이드/가이드북.pdf
+
+# 외부자료 · 대용량 — 로컬에만 보관 (2026-12-13)
+10_Project_Management/16_멘토링/NQNQ_대표님_주제멘토링_0914.pdf
+10_Project_Management/16_멘토링/NQNQ_대표님_주제멘토링_0914.pptx
+10_Project_Management/3차_Pilot/11_WBS_일정/팀원모집-소개자료-다크.pptx
